@@ -29,7 +29,10 @@ function argumentSummary(args: Record<string, unknown>): string {
     .filter(([, value]) => value !== undefined && value !== null && value !== '')
     .map(([name, value]) => `${name} ${typeof value === 'string' ? value : JSON.stringify(value)}`)
     .join(', ');
-  return summary.length > SUMMARY_LENGTH ? `${summary.slice(0, SUMMARY_LENGTH - 1)}…` : summary;
+  // Cut by characters, as the address labels of the answer are, so an emoji or a rare CJK character at the cut is
+  // not split into half of a surrogate pair, which the row would draw as a replacement character.
+  const characters = [...summary];
+  return characters.length > SUMMARY_LENGTH ? `${characters.slice(0, SUMMARY_LENGTH - 1).join('')}…` : summary;
 }
 
 const STATUS_WORD = { running: 'toolRunning', stopped: 'toolStopped', done: 'toolDone' } as const;

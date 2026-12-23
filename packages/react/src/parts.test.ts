@@ -137,6 +137,21 @@ test('a tool still working when the visitor stopped the answer shows as stopped,
   assert.ok(hostList.includes('data-status="running"'), hostList);
 });
 
+test('a long tool argument is cut by characters, so an emoji at the cut stays whole', () => {
+  const draw = (query: string) => renderToStaticMarkup(createElement(parts.PartsProvider, {
+    locale: 'en', children: createElement(parts.ToolActivityList, {
+      tools: [{ call: { id: 'c1', name: 'search', arguments: { query } }, result: null }],
+    }),
+  }));
+  // `query ` and 52 letters put the emoji across the cut in UTF-16 units.
+  const cut = draw(`${'a'.repeat(52)}🎉🎉🎉 gifts`);
+  const args = /<span class="aic-tool-args">([^<]*)<\/span>/.exec(cut)?.[1] ?? '';
+  assert.equal(args, `query ${'a'.repeat(52)}🎉…`, cut);
+  assert.ok(!/[\ud800-\udbff](?![\udc00-\udfff])/.test(args), args);
+  const short = draw('calm reads 📚');
+  assert.ok(short.includes('<span class="aic-tool-args">query calm reads 📚</span>'), short);
+});
+
 test('a divider in the answer is drawn as a line, with the caret after it while the answer streams', () => {
   const text = 'Shipping takes 3 days.\n\n---\n\nReturns are free.\n\n* * *';
   const draw = (streaming: boolean) => renderToStaticMarkup(createElement(parts.PartsProvider, {
