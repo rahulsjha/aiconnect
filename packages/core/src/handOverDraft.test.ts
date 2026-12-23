@@ -75,6 +75,14 @@ test('every other route, and a question the hand over leaves behind, keep the ro
   assert.deepEqual(routeWithDraft(chrome, `${PAGE}#reviews`, 'Hi'), chrome);
 });
 
+test('a question with half of an emoji stays behind, and the route keeps its link in place of throwing', () => {
+  for (const question of ['Is it on sale? \ud83c', '\udf89 Is it on sale?', 'Is \ud83c it on sale?']) {
+    assert.equal(pageWithDraft(PAGE, question), null);
+    const route = walletRouteOf(signals(CHROME_IOS), PAGE);
+    assert.deepEqual(routeWithDraft(route, PAGE, question), route);
+  }
+});
+
 test('taking the draft removes it from the address, and an address without one stays as it is', () => {
   const calls: string[] = [];
   const history = { state: { page: 1 }, replaceState: (_state: unknown, _title: string, url?: string | URL | null) => {

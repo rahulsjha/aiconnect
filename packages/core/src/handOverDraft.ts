@@ -20,8 +20,8 @@ export const DRAFT_MAX_BYTES = 4096;
 
 /**
  * `pageWithDraft` returns the page's address with `question` in its fragment, or null when the question is
- * empty, when its encoded form passes `DRAFT_MAX_BYTES`, or when the address is not an http or https page
- * without a fragment.
+ * empty, holds half of a surrogate pair, when its encoded form passes `DRAFT_MAX_BYTES`, or when the address is
+ * not an http or https page without a fragment.
  */
 export function pageWithDraft(pageUrl: string, question: string): string | null {
   const text = question.trim();
@@ -29,8 +29,18 @@ export function pageWithDraft(pageUrl: string, question: string): string | null 
   if (!text || !url || !/^https?:$/.test(url.protocol) || url.hash || pageUrl.includes('#')) {
     return null;
   }
-  const encoded = encodeURIComponent(text);
-  return encoded.length > DRAFT_MAX_BYTES ? null : `${pageUrl}${DRAFT_PREFIX}${encoded}`;
+  const encoded = encodedDraft(text);
+  return encoded === null || encoded.length > DRAFT_MAX_BYTES ? null : `${pageUrl}${DRAFT_PREFIX}${encoded}`;
+}
+
+// `encodeURIComponent` throws on half of a surrogate pair, as a question cut in the middle of an emoji holds. The
+// question then stays behind, as one past the cap does, and the route keeps its link without it.
+function encodedDraft(text: string): string | null {
+  try {
+    return encodeURIComponent(text);
+  } catch {
+    return null;
+  }
 }
 
 /**
