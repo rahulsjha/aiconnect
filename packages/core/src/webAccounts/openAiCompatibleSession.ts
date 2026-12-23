@@ -55,7 +55,9 @@ function providerCodeOf(detail: ProviderError | undefined): string | undefined {
 // The message OpenRouter and the plan gateway both put in `error.message`, or the start of the body, and
 // the code of `providerCodeOf`, by which the chat tells a plan without a subscription from other refusals.
 async function refusalOf(config: WebSessionConfig, response: Response): Promise<WalletRequestError> {
-  const text = (await response.text().catch(() => '')).slice(0, 4096);
+  // The whole body is parsed: a JSON refusal cut first stops parsing, and its message and code are lost. A
+  // flagged question's 403 repeats the question in `metadata.flagged_input`, so a long one passes any fixed cut.
+  const text = await response.text().catch(() => '');
   let message = text.slice(0, ERROR_DETAIL_LENGTH);
   let code: string | undefined;
   try {

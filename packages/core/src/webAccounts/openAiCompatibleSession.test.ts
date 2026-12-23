@@ -330,6 +330,20 @@ test('a 403 keeps the credential: a flagged question is refused, and a spent bud
   assert.deepEqual(refused, []);
 });
 
+test('a refusal longer than 4096 characters keeps its message and code', async () => {
+  // A flagged question's 403 repeats the visitor's question in `flagged_input`, so a long question makes a long body.
+  const long = { ...FLAGGED, metadata: { ...FLAGGED.metadata, flagged_input: 'a question '.repeat(600) } };
+  const budget = { ...BUDGET_SPENT, metadata: { ...BUDGET_SPENT.metadata, note: 'x'.repeat(5000) } };
+  const answers: [typeof long | typeof budget, string][] = [[long, 'provider_refused'], [budget, 'account_limit']];
+  for (const [error, code] of answers) {
+    assert.ok(JSON.stringify({ error }).length > 4096);
+    const { fetch } = played([Response.json({ error }, { status: 403 })]);
+    await assert.rejects(webSession(config(fetch)).chat({ messages: [] }), {
+      status: 403, message: `OpenRouter: ${error.message}`, code,
+    });
+  }
+});
+
 test('a 403 the provider sends inside the stream before any text refuses the question', async () => {
   const blocked = {
     id: 'gen-1', object: 'chat.completion.chunk',
