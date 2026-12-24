@@ -30,8 +30,9 @@ function argumentSummary(args: Record<string, unknown>): string {
     .map(([name, value]) => `${name} ${typeof value === 'string' ? value : JSON.stringify(value)}`)
     .join(', ');
   // Cut by characters, as the address labels of the answer are, so an emoji or a rare CJK character at the cut is
-  // not split into half of a surrogate pair, which the row would draw as a replacement character.
-  const characters = [...summary];
+  // not split into half of a surrogate pair, which the row would draw as a replacement character. A character takes
+  // one or two UTF-16 units, so this start of a long argument always holds enough of them to find the cut.
+  const characters = [...summary.slice(0, 2 * SUMMARY_LENGTH + 1)];
   return characters.length > SUMMARY_LENGTH ? `${characters.slice(0, SUMMARY_LENGTH - 1).join('')}…` : summary;
 }
 
