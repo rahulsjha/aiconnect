@@ -123,7 +123,7 @@ The [introduction](https://tensorpass.app/docs) describes a whole visit step by 
 
 ## Packages
 
-The SDK is four packages under the `@tensorpass` scope, plus a demo, an example, a WordPress plugin and a Claude Code plugin.
+The SDK is four packages under the `@tensorpass` scope, plus a demo, two examples, a WordPress plugin and a Claude Code plugin.
 
 | Package | What it gives your site |
 | --- | --- |
@@ -133,6 +133,7 @@ The SDK is four packages under the `@tensorpass` scope, plus a demo, an example,
 | `@tensorpass/aiconnect-design` | The `--aic-*` CSS tokens in light and dark, the TensorPass mark, the providers' marks and the key card colours shared by the wallet and the website. |
 | `apps/demo` | A bookshop playground on port 4605, with every module at `?module=panel`, `popup`, `inline`, `page` or `search`, and the Web Components at `/elements.html`. |
 | `examples/web-components` | A plain HTML page with a chat and a bookshop MCP server. It opens in StackBlitz. |
+| `examples/vue` | A Vue 3 app with a chat on `@tensorpass/aiconnect` and a bookshop MCP server, the running version of the Vue quickstart. |
 | `integrations/wordpress` | The WordPress plugin: the chat as a block and a shortcode, and the site's posts served as an MCP server. |
 | `integrations/claude-code` | The Claude Code plugin: the five skills in its `skills` folder and the two TensorPass MCP servers. |
 
@@ -149,6 +150,8 @@ npm install @tensorpass/aiconnect @tensorpass/aiconnect-react
 To try a page, you need one account connected in AI Wallet, either in a desktop Chrome, Edge, Brave, Opera or Firefox, or on an iPhone or an iPad with the TensorPass app, in Safari or in the app's own browser. AI Wallet is on the [Chrome Web Store](https://chromewebstore.google.com/detail/ai-wallet/gkmgamdkmlidbjfmheeghkcjdofdafge) and on [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/ai-wallet/), the TensorPass app is on the [App Store](https://apps.apple.com/app/tensorpass/id6840627315), and the [AI Wallet page](https://tensorpass.app/wallet) names the store for each browser.
 
 ## Quickstart with React
+
+To see a chat before you install anything, open the [bookshop example in StackBlitz](https://stackblitz.com/github/tensorpass/aiconnect/tree/main/examples/web-components?file=index.html) and open its preview in its own tab, where AI Wallet works. The example uses the Web Components.
 
 The React quickstart adds an AI chat to your app in two files. Wrap the app in the provider once, with a client built with [the site key](#the-site-key) from `.env.local`:
 
@@ -241,11 +244,21 @@ The [React quickstart](https://tensorpass.app/docs/quickstart/react) and the [Ne
 
 ## Web Components quickstart for sites without React
 
-With the Web Components, one script tag adds every module to a page, and no build step is needed. This suits WordPress pages, static sites and server rendered templates.
+With the Web Components, one script tag adds every module to a page, and no build step is needed. This suits WordPress pages, static sites and server rendered templates. Load the script from jsDelivr:
 
 ```html
-<script src="/aiconnect-elements.js" data-site-key="tpk_..." defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js"
+  data-site-key="tpk_..." defer></script>
 
+<aiconnect-chat variant="popup" credit
+  system="You answer questions about this site."></aiconnect-chat>
+```
+
+To self-host instead, serve `dist/aiconnect-elements.js` from the npm package `@tensorpass/aiconnect-elements` with your site's files and point the script tag at it, for example `src="/aiconnect-elements.js"`. Version 0.1.27 weighs 1,047 KB on jsDelivr, about 302 KB with gzip, measured on 24 December 2026. A page with a tight script budget can load `aiconnect-loader.js` first. This file, under 10 KB and about 4 KB with gzip, draws the chat's button and loads the full script when the visitor points at the button or presses it. The [Web Components guide](https://tensorpass.app/docs/modules/web-components) lists every attribute.
+
+When your site's data should answer, add your MCP server's address as `mcp` on each element:
+
+```html
 <aiconnect-chat variant="popup" mcp="/api/mcp" credit
   system="You recommend books from this site's catalog. Always search the catalog first."
   tool-labels='{"search_books": "Searching the catalog"}'></aiconnect-chat>
@@ -255,7 +268,7 @@ With the Web Components, one script tag adds every module to a page, and no buil
   suggestions='["A calm book for tonight", "Something funny"]'></aiconnect-search>
 ```
 
-The script is `dist/aiconnect-elements.js` of the npm package `@tensorpass/aiconnect-elements`. Load it from jsDelivr as in [Add it to your site](#add-it-to-your-site), or host the file with your site's files. Version 0.1.27 weighs 1,047 KB on jsDelivr, about 302 KB with gzip, measured on 24 December 2026. A page with a tight script budget can load `aiconnect-loader.js` first. This file, under 10 KB and about 4 KB with gzip, draws the chat's button and loads the full script when the visitor points at the button or presses it. The [Web Components guide](https://tensorpass.app/docs/modules/web-components) lists every attribute.
+Leave `mcp` out until an MCP server answers at that address, since an address with no MCP server behind it fails every question.
 
 A static site without an MCP server gives the chat its tools through the element's `tools` property, which takes any object with `listTools` and `callTool`. `listTools()` returns the definitions of your tools. `callTool(name, args)` runs one call and returns its result as a string for the model to read. The page may set the property before the script loads, because the element takes the value over when the script defines it.
 
@@ -290,7 +303,8 @@ A static site without an MCP server gives the chat its tools through the element
     },
   };
 </script>
-<script src="/aiconnect-elements.js" data-site-key="tpk_..." defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js"
+  data-site-key="tpk_..." defer></script>
 ```
 
 When `callTool` throws, the model reads the exception as a `Tool error: ` result.
