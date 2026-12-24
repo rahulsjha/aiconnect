@@ -223,7 +223,7 @@ async function streamedAnswer({ config, request, silence }: ChatCall, response: 
       throw brokenStream(config, new Error(NO_FINISH_SIGNAL), started);
     }
     start();
-    return answer.response();
+    return answer.response(request.messages);
   } catch (failure) {
     if (silence.expired && !request.signal?.aborted) {
       throw silentProvider(config, started);
